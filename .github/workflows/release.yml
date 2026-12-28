@@ -1,53 +1,71 @@
-name: Publish MobileStudio Release
+name: Build and publish MobileStudio Android APK
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
+    branches: [main]
+    tags: ["v*"]
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag (example: v0.1.0)"
+        description: "Release tag (example: v0.1.1)"
         required: true
-        default: "v0.1.0"
+        default: "v0.1.1"
         type: string
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  android:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
-        uses: actions/setup-node@v4
+          cache: npm
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
-          node-version: 20
-      - name: Build production web app
-        run: npm install && npm run build
-      - name: Package downloadable web build
-        env:
-          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.0' || github.ref_name) }}
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Generate Android project and sync web assets
         run: |
-          cd dist
-          zip -r ../MobileStudio-web-${RELEASE_TAG}.zip .
-      - name: Publish GitHub Release
+          npx cap add android
+          npx cap sync android
+
+      - name: Build installable debug APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+
+      - name: Prepare APK release file
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.1' || github.ref_name) }}
+        run: |
+          mkdir -p release
+          cp android/app/build/outputs/apk/debug/app-debug.apk "release/MobileStudio-${RELEASE_TAG}.apk"
+          test -s "release/MobileStudio-${RELEASE_TAG}.apk"
+
+      - name: Publish Android APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.0' || github.ref_name) }}
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.1' || github.ref_name) }}
           target_commitish: main
-          name: MobileStudio ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.0' || github.ref_name) }}
+          name: MobileStudio ${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.1' || github.ref_name) }}
           generate_release_notes: true
-          files: MobileStudio-web-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.0' || github.ref_name) }}.zip
+          files: release/MobileStudio-${{ github.event_name == 'workflow_dispatch' && inputs.release_tag || (github.ref == 'refs/heads/main' && 'v0.1.1' || github.ref_name) }}.apk
           fail_on_unmatched_files: true
           make_latest: true
