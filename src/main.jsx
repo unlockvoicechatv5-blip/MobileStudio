@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import * as THREE from 'three';
+import { buildStarterExperience } from './ai-builder.js';
 import './style.css';
 
 const starter = () => [
@@ -109,6 +110,8 @@ function App() {
   const [script, setScript] = useState('-- MobileStudio Luau editor\n-- Scripts run in the future runtime.\n\nprint("Hello, MobileStudio!")');
   const [projectName, setProjectName] = useState('My First Experience');
   const [notice, setNotice] = useState('Ready');
+  const [builderPrompt, setBuilderPrompt] = useState('Create a bright beginner obstacle course with checkpoints and a finish area');
+  const [builderGenre, setBuilderGenre] = useState('obby');
   const current = objects.find(o => o.id === selected) || null;
   const update = (key, value) => setObjects(list => list.map(o => o.id === selected ? { ...o, [key]: value } : o));
   const addObject = type => {
@@ -128,6 +131,7 @@ function App() {
     reader.readAsText(file); e.target.value='';
   };
   const remove = () => { if (!current) return; setObjects(list=>list.filter(o=>o.id!==selected)); setSelected(null); setNotice('Object deleted'); };
+  const generateStarter = () => { const result = buildStarterExperience(builderPrompt, builderGenre); setProjectName(result.name); setObjects(result.objects); setScript(result.script); setSelected(result.objects[0]?.id || null); setTab('explorer'); setNotice('Starter scene generated · script is a draft'); };
   return <main className="app-shell">
     <header className="topbar">
       <div className="brand"><div className="brand-mark">M</div><div><b>MobileStudio</b><small>Game Creator</small></div></div>
@@ -142,7 +146,7 @@ function App() {
           <button onClick={()=>addObject('Sphere')}><span className="shape sphere"></span>Sphere</button>
           <button onClick={()=>addObject('Cylinder')}><span className="shape cylinder"></span>Cylinder</button>
         </div>
-        <div className="panel-tabs"><button className={tab==='explorer'?'active':''} onClick={()=>setTab('explorer')}>Explorer</button><button className={tab==='properties'?'active':''} onClick={()=>setTab('properties')}>Properties</button><button className={tab==='script'?'active':''} onClick={()=>setTab('script')}>Script</button></div>
+        <div className="panel-tabs"><button className={tab==='explorer'?'active':''} onClick={()=>setTab('explorer')}>Explorer</button><button className={tab==='properties'?'active':''} onClick={()=>setTab('properties')}>Properties</button><button className={tab==='script'?'active':''} onClick={()=>setTab('script')}>Script</button><button className={tab==='builder'?'active':''} onClick={()=>setTab('builder')}>Builder</button></div>
         {tab==='explorer' && <div className="object-list"><div className="tree-root">▾ Workspace</div>{objects.map(o=><button key={o.id} className={'tree-item '+(selected===o.id?'selected':'')} onClick={()=>{setSelected(o.id);setTab('properties')}}><span className="tree-icon">◇</span>{o.name}<small>{o.type}</small></button>)}</div>}
         {tab==='properties' && <div className="properties">
           {current ? <><div className="property-title">{current.name}</div><label>Name<input value={current.name} onChange={e=>update('name',e.target.value)}/></label><label>Type<input value={current.type} disabled/></label>
@@ -150,9 +154,10 @@ function App() {
           <label>Color<input type="color" value={current.color} onChange={e=>update('color',e.target.value)}/></label><button className="danger" onClick={remove}>Delete object</button></> : <p className="empty">Select an object to edit its properties.</p>}
         </div>}
         {tab==='script' && <div className="script-panel"><p className="script-note">Luau script workspace · editor preview</p><textarea spellCheck="false" value={script} onChange={e=>setScript(e.target.value)} aria-label="Luau script editor"/><p className="script-note">Script execution is not connected yet.</p></div>}
+        {tab==='builder' && <div className="script-panel builder-panel"><p className="script-note">PROMPT-BASED STARTER BUILDER</p><label>Describe your game<textarea rows="5" value={builderPrompt} onChange={e=>setBuilderPrompt(e.target.value)} placeholder="Describe the world you want to create" /></label><label>Starter type<select value={builderGenre} onChange={e=>setBuilderGenre(e.target.value)}><option value="obby">Obstacle course</option><option value="simulator">Simulator</option><option value="tycoon">Tycoon</option></select></label><button className="run builder-generate" onClick={generateStarter}>Generate starter scene</button><p className="script-note">Creates editable 3D starter objects and a Luau script draft. This is a template generator, not a connected AI model or Roblox runtime yet.</p></div>}
       </aside>
       <section className="center-panel"><div className="toolbar"><div><b>3D Viewport</b><span className="crumb">Workspace / Scene</span></div><div className="toolbar-right"><span className="status-dot"></span> {notice}</div></div><Viewport objects={objects} selected={selected} onSelect={setSelected} playing={playing}/><div className="bottom-bar"><span>MobileStudio · Scene Editor</span><span>{objects.length} objects</span><span>Autosave: off</span></div></section>
-      <aside className="right-panel"><div className="panel-heading"><span>QUICK START</span></div><div className="help-card"><div className="help-icon">✦</div><b>Build your world</b><p>Add 3D parts, select them in Explorer, then adjust position, size and color in Properties.</p></div><div className="help-card"><b>Camera controls</b><p>Drag the viewport to orbit around your scene. Scroll to zoom. Tap a 3D object to select it.</p></div><div className="help-card"><b>Project files</b><p>Export your scene and script as a JSON project file. Use Open project to continue editing it.</p></div><div className="coming-card"><span>IN DEVELOPMENT</span><b>Terrain · Animation · AI Builder · Multiplayer</b><p>These systems will be added as their own working modules.</p></div></aside>
+      <aside className="right-panel"><div className="panel-heading"><span>QUICK START</span></div><div className="help-card"><div className="help-icon">✦</div><b>Build your world</b><p>Add 3D parts, select them in Explorer, then adjust position, size and color in Properties.</p></div><div className="help-card"><b>Camera controls</b><p>Drag the viewport to orbit around your scene. Scroll to zoom. Tap a 3D object to select it.</p></div><div className="help-card"><b>Project files</b><p>Export your scene and script as a JSON project file. Use Open project to continue editing it.</p></div><div className="coming-card"><span>PREVIEW LIMITATIONS</span><b>Real AI · Luau runtime · Roblox publishing</b><p>The Builder currently generates starter templates. Full engine and secure account integration still need implementation.</p></div></aside>
     </div>
     <footer className="mobile-status"><span>● {notice}</span><span>MobileStudio Preview 0.1.0</span></footer>
   </main>;
