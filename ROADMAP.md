@@ -9,6 +9,9 @@ MobileStudio is an independent project. This roadmap uses Rustudio's public feat
 - Add box, sphere and cylinder scene objects
 - Explorer selection and basic transform/color properties
 - Import/export MobileStudio JSON project files
+- On-device local autosave and restore for the current project
+- Bounded undo/redo history for scene edits
+- Duplicate selected scene objects
 - Luau text editing (no execution)
 - Prompt-based starter scene templates for obstacle courses, simulators and tycoons
 - Starter Luau script drafts for those templates
@@ -21,7 +24,7 @@ MobileStudio is an independent project. This roadmap uses Rustudio's public feat
 - Real Luau VM, Roblox API compatibility and script debugging
 - Roblox .rbxl/.rbxlx and .rbxm/.rbxmx import/export
 - Real physics, humanoids, character controllers, audio and GUI runtime
-- Move/scale/rotate gizmos, undo/redo, autosave and recovery
+- Move/scale/rotate gizmos and crash-safe recovery
 - Terrain, animation editor, rigging and keyframes
 - Asset Manager, Creator Store/Toolbox integration and model import
 - Play/Run with separate server/client and multi-client simulation

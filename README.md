@@ -10,6 +10,7 @@ MobileStudio is an original mobile-first 3D game creation workspace. It is an in
 - Select scene objects from the Explorer or viewport
 - Edit object name, position, scale, and color
 - Export and import project JSON files
+- On-device autosave and restore, bounded undo/redo history, and object duplication
 - Luau text editor workspace (editing only; script execution is not implemented yet)
 - Play-test UI state (simulation/runtime is not implemented yet)
 - Prompt-based starter scene templates for obstacle courses, simulators, and tycoons, with editable scene objects and starter Luau script drafts
