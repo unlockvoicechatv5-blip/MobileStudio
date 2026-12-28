@@ -12,6 +12,7 @@ MobileStudio is an original mobile-first 3D game creation workspace. It is an in
 - Export and import project JSON files
 - Luau text editor workspace (editing only; script execution is not implemented yet)
 - Play-test UI state (simulation/runtime is not implemented yet)
+- Prompt-based starter scene templates for obstacle courses, simulators, and tycoons, with editable scene objects and starter Luau script drafts
 - GitHub Actions production build verification
 
 ## Account safety
@@ -38,7 +39,7 @@ npm run preview
 
 ## Important status
 
-This is an early working editor foundation, not a finished Rustudio-equivalent product. Terrain tools, real Luau execution, animation, asset importing, multiplayer, cloud saves, AI generation, Roblox account linking/publishing, and Android APK packaging are not implemented yet. They must be developed and tested as separate systems before a public release.
+This is an early working editor foundation, not a finished Rustudio-equivalent product. Terrain tools, real Luau execution, animation, asset importing, multiplayer, cloud saves, a connected AI model (the current Builder is template-based), Roblox account linking/publishing, and Android APK packaging are not implemented yet. See ROADMAP.md for the full feature plan. They must be developed and tested as separate systems before a public release.
 
 ## Build checks
 
