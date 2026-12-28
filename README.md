@@ -14,11 +14,15 @@ MobileStudio is an original mobile-first 3D game creation workspace. It is an in
 - Play-test UI state (simulation/runtime is not implemented yet)
 - GitHub Actions production build verification
 
+## Account safety
+
+MobileStudio Preview 0.1.0 does not implement Roblox sign-in, account linking, cloud accounts, or publishing. It does not request Roblox passwords, session cookies, or two-factor codes. Secure Roblox authorization and publishing must be implemented and reviewed before those features are released. See SECURITY.md.
+
 ## Run locally
 
 Requires Node.js 20 or newer.
 
-```bash
+```
 npm install
 npm run dev
 ```
@@ -27,15 +31,15 @@ Open the local URL printed by Vite.
 
 ## Build
 
-```bash
+```
 npm run build
 npm run preview
 ```
 
 ## Important status
 
-This is an early working editor foundation, not a finished Rustudio-equivalent product. Terrain tools, real Luau execution, animation, asset importing, multiplayer, cloud saves, AI generation, and Android APK packaging are not implemented yet. They must be developed and tested as separate systems before a public release.
+This is an early working editor foundation, not a finished Rustudio-equivalent product. Terrain tools, real Luau execution, animation, asset importing, multiplayer, cloud saves, AI generation, Roblox account linking/publishing, and Android APK packaging are not implemented yet. They must be developed and tested as separate systems before a public release.
 
 ## Build checks
 
-GitHub Actions runs the production web build on pushes and pull requests to `main`.
+GitHub Actions runs the production web build on pushes and pull requests to main.
