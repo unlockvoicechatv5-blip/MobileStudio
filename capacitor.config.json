@@ -1,0 +1,6 @@
+{
+  "appId": "com.mobilestudio.app",
+  "appName": "MobileStudio",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
